@@ -129,7 +129,7 @@ class TDRec(nn.Module):
         regLoss = ((torch.norm(ancEmbeds) ** 2 + torch.norm(posEmbeds) ** 2 + torch.norm(
             negEmbeds) ** 2) * args.reg) / args.batch
         loss = bprLoss + regLoss + diff_loss + cl_loss
-        return loss, bprLoss, regLoss, diff_loss, cl_loss
+        return loss, bprLoss, regLoss, cl_loss
 
     def cal_loss1(self, ancs, poss, negs):
         usrEmbeds, itmEmbeds, h_usrEmbeds, h_itemEmbeds = self.forward()
@@ -153,7 +153,7 @@ class TDRec(nn.Module):
         regLoss = ((torch.norm(ancEmbeds) ** 2 + torch.norm(posEmbeds) ** 2 + torch.norm(
             negEmbeds) ** 2) * args.reg) / args.batch
         loss = bprLoss + regLoss + diff_loss + cl_loss
-        return loss, bprLoss, regLoss, diff_loss, cl_loss
+        return loss, bprLoss, regLoss, cl_loss
 
     def predict(self):
         usrEmbeds, itmEmbeds, h_usrEmbeds, h_itemEmbeds = self.forward()
