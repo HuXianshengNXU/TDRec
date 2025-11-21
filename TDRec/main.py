@@ -108,7 +108,7 @@ class Coach:
         trnLoader = self.handler.train_dataloader
 
         trnLoader.dataset.negSampling()
-        epLoss, epRecLoss, eDiffLoss, eSSLoss, clLoss,RegLoss = 0, 0, 0, 0, 0, 0
+        epLoss, epRecLoss, eSSLoss, clLoss, RegLoss = 0, 0, 0, 0, 0
         steps = trnLoader.dataset.__len__() // args.batch
         mode = 'all_diff'
         if ep > args.pretrain_epoch:
@@ -122,25 +122,23 @@ class Coach:
             negs = negs.long().to(device)
             self.opt.zero_grad()
             if ep > args.pretrain_epoch:
-                loss, bprLoss, regLoss, diff_loss, cl_loss = self.model.cal_loss(ancs, poss, negs)
+                loss, bprLoss, regLoss, cl_loss = self.model.cal_loss(ancs, poss, negs)
             else :
-                loss, bprLoss, regLoss, diff_loss, cl_loss = self.model.cal_loss1(ancs, poss, negs)
+                loss, bprLoss, regLoss, cl_loss = self.model.cal_loss1(ancs, poss, negs)
             epLoss += loss.item()
             epRecLoss += bprLoss.item()
-            eDiffLoss += diff_loss.item()
             clLoss += cl_loss.item()
             RegLoss += regLoss.item()
 
             loss.backward()
             self.opt.step()
-            log('Step %d/%d: loss = %.3f, recLoss = %.3f, diffLoss = %.3f, regLoss = %.3f, clLoss = %.3f' % (
-                i, steps, loss, epRecLoss, diff_loss, RegLoss, clLoss),
+            log('Step %d/%d: loss = %.3f, recLoss = %.3f, regLoss = %.3f, clLoss = %.3f' % (
+                i, steps, loss, epRecLoss, RegLoss, clLoss),
                 save=False, oneline=True)
 
         ret = dict()
         ret['Loss'] = epLoss / steps
         ret['recLoss'] = epRecLoss / steps
-        ret['diffLoss'] = eDiffLoss / steps
         ret['RegLoss'] = RegLoss / steps
         ret['clLoss'] = clLoss / steps
         return ret
